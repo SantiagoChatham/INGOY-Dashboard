@@ -137,6 +137,14 @@ main#paginas{flex:1;min-width:0;}
 .kpi:nth-child(3n+2){border-left:1px solid var(--linea);border-right:1px solid var(--linea);}
 .kpis>.kpi:nth-last-child(-n+3):nth-child(3n+1),.kpis>.kpi:nth-last-child(-n+3):nth-child(3n+1)~.kpi{border-bottom:0;}
 .kpis.k4{grid-template-columns:repeat(4,1fr);}
+.kpis.k5{grid-template-columns:repeat(5,1fr);}
+.kpis.k5 .kpi{border-left:0;border-right:0;border-bottom:0;}
+.kpis.k5 .kpi+.kpi{border-left:1px solid var(--linea);}
+.kpi.enf{background:var(--sutil);}
+.cifra .ud{font-size:1.1rem;color:var(--tinta-2);font-weight:500;margin-left:4px;letter-spacing:0;}
+.p-tiempo{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--linea-2);font-size:.9rem;color:var(--tinta-2);}
+.p-tiempo b.dias{font-size:1.5rem;font-weight:600;color:var(--tinta);letter-spacing:-.01em;}
+#pDetalle{min-height:var(--p-det-min,0);}
 .kpis.k4 .kpi{border-left:0;border-right:0;border-bottom:0;}
 .kpis.k4 .kpi+.kpi{border-left:1px solid var(--linea);}
 .k-et{display:flex;align-items:center;gap:8px;color:var(--tinta-2);font-weight:500;font-size:.92rem;}
@@ -437,7 +445,7 @@ body.plegada .plegar .fl{transform:rotate(180deg);transform-origin:14px 12px;}
 }
 @media (max-width:1000px){
   .dos,.tres{grid-template-columns:1fr;}
-  .kpis,.kpis.k4{grid-template-columns:repeat(2,1fr);}
+  .kpis,.kpis.k4,.kpis.k5{grid-template-columns:repeat(2,1fr);}
   .kpi{border:0!important;border-bottom:1px solid var(--linea)!important;}
   .kpi:nth-child(odd){border-right:1px solid var(--linea)!important;}
 }
@@ -449,7 +457,7 @@ body.plegada .plegar .fl{transform:rotate(180deg);transform-origin:14px 12px;}
   .top .pildora.datos{display:none;}
   .filtros{padding:10px 14px;}
   .encabezado,.tarjetas{padding-left:14px;padding-right:14px;}
-  .kpis,.kpis.k4{grid-template-columns:1fr;}
+  .kpis,.kpis.k4,.kpis.k5{grid-template-columns:1fr;}
   .kpi:nth-child(odd){border-right:0!important;}
   .cifra{font-size:2.1rem;}
 }
@@ -668,12 +676,13 @@ body.plegada .plegar .fl{transform:rotate(180deg);transform-origin:14px 12px;}
       <section class="pag" id="pag-proyectos">
         <div class="principal">
           <div class="encabezado"><h2 id="pTit">Costo por proyecto</h2><p id="pAlc"></p></div>
-          <div class="kpis k4" id="pKpis"></div>
+          <div class="kpis k5" id="pKpis"></div>
           <div class="tarjetas" id="pCuerpo">
             <section class="tarjeta">
               <header><div><h3>Línea de producción</h3><p id="pLineaSub">Cada barra es una unidad, en orden de fabricación · la franja es lo normal para su modelo · clic para ver en qué se fue el dinero</p></div></header>
               <div class="p-ctl">
                 <div class="ctl"><span class="ctl-t">Modelo</span><div class="seg" id="pModelos"></div></div>
+                <div class="ctl"><span class="ctl-t">Enfoque</span><div class="seg" id="pEnf"><button class="on" data-e="costo">Costo</button><button data-e="tiempo">Tiempo</button></div></div>
                 <div class="ctl"><span class="ctl-t">Banda de lo normal</span>
                   <label class="p-rango">±<input type="range" id="pTol" min="5" max="30" step="1" value="10"><b id="pTolV">10%</b></label></div>
                 <div class="ctl"><span class="ctl-t">Unidades en proceso</span>
@@ -684,8 +693,8 @@ body.plegada .plegar .fl{transform:rotate(180deg);transform-origin:14px 12px;}
               <div class="cont"><div id="pLinea"></div>
                 <div class="leyenda" id="pLeyenda" style="margin-top:10px">
                   <span><i style="background:var(--acento-claro)"></i>Dentro de lo normal</span>
-                  <span><i style="background:color-mix(in srgb,var(--negativo-vivo) 55%,var(--tarjeta))"></i>Más cara de lo normal</span>
-                  <span><i style="background:color-mix(in srgb,var(--positivo) 45%,var(--tarjeta))"></i>Más barata de lo normal</span>
+                  <span><i style="background:color-mix(in srgb,var(--negativo-vivo) 55%,var(--tarjeta))"></i><span id="pLegAlto">Más cara de lo normal</span></span>
+                  <span><i style="background:color-mix(in srgb,var(--positivo) 45%,var(--tarjeta))"></i><span id="pLegBajo">Más barata de lo normal</span></span>
                   <span><i style="background:repeating-linear-gradient(45deg,var(--aviso-suave) 0 3px,color-mix(in srgb,var(--aviso) 45%,var(--aviso-suave)) 3px 5px);border:1.5px dashed var(--aviso)"></i>En proceso (aún recibe material)</span>
                   <span><i style="background:var(--acento-suave);border:1px solid var(--acento-borde)"></i>Franja de lo normal</span>
                 </div></div>
@@ -1570,7 +1579,16 @@ function clienteDe(cod,nom){
 /* Costo de vida completa por unidad: v_costos_produccion_unidades (proyecto × área,
    con primera y última salida). Una unidad cuesta lo que acumuló en toda su
    fabricación, aunque cruce varios meses. */
-var P_FAM=null,P_TOL=10,P_PROC=false,P_SEL=null,P_WIRED=false,P_AREA=null;
+var P_FAM=null,P_TOL=10,P_PROC=false,P_SEL=null,P_WIRED=false,P_AREA=null,P_ENF='costo';
+function diasEntre(a,b){return Math.max(0,Math.round((Date.parse(b)-Date.parse(a))/864e5));}
+function txtDias(n){n=Math.round(n);return n+(n===1?' día':' días');}
+/* Redibuja sin que la página brinque: mantiene la altura del detalle y el scroll */
+function renderQuieto(){
+  var y=window.scrollY,d=$('pDetalle');
+  if(d)d.style.setProperty('--p-det-min',d.offsetHeight+'px');
+  renderProyectos();
+  window.scrollTo(0,y);
+}
 function filtrarArea(a){P_AREA=(P_AREA===a?null:a);renderProyectos();var el=$('pInsumosHd');if(el&&P_AREA)el.scrollIntoView({behavior:'smooth',block:'start'});}
 function familia(cod){
   if(/REPARACI|MOLDE|TALLER|PUERTA|NINGUNO/i.test(cod))return 'Otros';
@@ -1593,7 +1611,8 @@ function wireProyectos(){
   $('pModelos').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;P_FAM=b.dataset.f;P_SEL=null;P_AREA=null;renderProyectos();});
   $('pTol').addEventListener('input',function(){P_TOL=+this.value;$('pTolV').textContent=this.value+'%';renderProyectos();});
   $('pProc').addEventListener('change',function(){P_PROC=this.checked;renderProyectos();});
-  $('pSel').addEventListener('change',function(){P_SEL=this.value;P_AREA=null;renderProyectos();});
+  $('pSel').addEventListener('change',function(){P_SEL=this.value;P_AREA=null;renderQuieto();});
+  $('pEnf').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.dataset.e===P_ENF)return;P_ENF=b.dataset.e;$('pEnf').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});renderQuieto();});
   $('pFiltro').addEventListener('click',function(e){if(e.target.closest('[data-quitar]')){P_AREA=null;renderProyectos();}});
 }
 function renderProyectos(){
@@ -1635,21 +1654,39 @@ function renderProyectos(){
   var areas={};us.forEach(function(u){Object.keys(u.a).forEach(function(a){areas[a]=1;});});
   var normA={};Object.keys(areas).forEach(function(a){normA[a]=mediana(base.map(function(u){return u.a[a]||0;}));});
   us.forEach(function(u){u.dev=norm?(u.t-norm)/norm:0;u.est=u.proc?'proc':u.dev>tol?'alto':u.dev<-tol?'bajo':'ok';});
-  if(!P_SEL||!us.some(function(u){return u.id===P_SEL;}))P_SEL=(us.filter(function(u){return u.est==='alto';}).sort(function(a,b){return b.dev-a.dev;})[0]||us[us.length-1]).id;
+  /* Tiempo: días desde el primer hasta el último material; en proceso, hasta el dato más reciente */
+  us.forEach(function(u){u.dias=diasEntre(u.desde,u.proc?maxF:u.hasta);});
+  var normD=mediana(base.map(function(u){return u.dias;}));
+  us.forEach(function(u){u.devD=normD?(u.dias-normD)/normD:0;u.estD=u.proc?'proc':u.devD>tol?'alto':u.devD<-tol?'bajo':'ok';});
+  /* Lo que dibujan las barras según el enfoque */
+  var TI=P_ENF==='tiempo';
+  us.forEach(function(u){u.v=TI?u.dias:u.t;u.e=TI?u.estD:u.est;u.dv=TI?u.devD:u.dev;});
+  if(!P_SEL||!us.some(function(u){return u.id===P_SEL;}))P_SEL=(us.filter(function(u){return u.e==='alto';}).sort(function(a,b){return b.dv-a.dv;})[0]||us[us.length-1]).id;
 
-  var nAlto=us.filter(function(u){return u.est==='alto';}).length,nBajo=us.filter(function(u){return u.est==='bajo';}).length,nProc=us.filter(function(u){return u.proc;}).length;
+  var nAlto=us.filter(function(u){return u.e==='alto';}).length,nBajo=us.filter(function(u){return u.e==='bajo';}).length,nProc=us.filter(function(u){return u.proc;}).length;
   $('pAlc').textContent='Costo de material acumulado por unidad (toda su fabricación) · '+(B==='importe_total'?'importe total':'costo específico')+' · unidades fabricadas en '+rango(sel)+' · lo normal = mediana de las unidades terminadas del mismo modelo';
 
   /* KPIs */
-  var h='';
-  h+=kpi(ICO.cos,'Lo normal para un '+P_FAM,norm,undefined,'',kbarra(tol*2,'Franja ±'+P_TOL+'%: '+fc(norm*(1-tol))+' a '+fc(norm*(1+tol)),''));
+  var h='',icoReloj='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  h+=kpi(ICO.cos,'Costo normal de un '+P_FAM,norm,undefined,'',kbarra(tol*2,'Franja ±'+P_TOL+'%: '+fc(norm*(1-tol))+' a '+fc(norm*(1+tol)),'')).replace('class="kpi"','class="kpi'+(TI?'':' enf')+'"');
+  h+=('<div class="kpi'+(TI?' enf':'')+'"><div class="k-et">'+icoReloj+'Tiempo normal de un '+esc(P_FAM)+'</div><div class="cifra">'+Math.round(normD)+'<span class="ud">días</span></div>'
+    +kbarra(tol*2,'Franja ±'+P_TOL+'%: '+Math.round(normD*(1-tol))+' a '+Math.round(normD*(1+tol))+' días','')+'</div>');
   h+=kpiTxt(ICO.ub,'Unidades',us.length,(us.length-nProc)+' terminadas · '+nProc+' en proceso');
-  h+=kpiTxt(ICO.rev.replace(/width="19" height="19"/,'width="16" height="16"'),'Más caras de lo normal',nAlto,nAlto?'sobrecosto '+mon$(us.filter(function(u){return u.est==='alto';}).reduce(function(s,u){return s+u.t-norm;},0)):'ninguna fuera de la franja','mal');
-  h+=kpiTxt(ICO.un,'Más baratas de lo normal',nBajo,nBajo?'revisa si les falta material cargado':'ninguna debajo de la franja','bien');
+  var altos=us.filter(function(u){return u.e==='alto';});
+  if(TI){
+    h+=kpiTxt(icoReloj,'Más lentas de lo normal',nAlto,nAlto?Math.round(altos.reduce(function(s,u){return s+u.dias-normD;},0))+' días de más en total':'ninguna fuera de la franja','mal');
+    h+=kpiTxt(ICO.un,'Más rápidas de lo normal',nBajo,nBajo?'revisa si el material se cargó completo':'ninguna debajo de la franja','bien');
+  }else{
+    h+=kpiTxt(ICO.rev.replace(/width="19" height="19"/,'width="16" height="16"'),'Más caras de lo normal',nAlto,nAlto?'sobrecosto '+mon$(altos.reduce(function(s,u){return s+u.t-norm;},0)):'ninguna fuera de la franja','mal');
+    h+=kpiTxt(ICO.un,'Más baratas de lo normal',nBajo,nBajo?'revisa si les falta material cargado':'ninguna debajo de la franja','bien');
+  }
   $('pKpis').innerHTML=h;
+  $('pLegAlto').textContent=TI?'Más lenta de lo normal':'Más cara de lo normal';
+  $('pLegBajo').textContent=TI?'Más rápida de lo normal':'Más barata de lo normal';
+  $('pLineaSub').textContent=TI?'Cada barra es una unidad, en orden de fabricación · altura = días del primer al último material · la franja es lo normal para su modelo · clic para ver su ficha':'Cada barra es una unidad, en orden de fabricación · la franja es lo normal para su modelo · clic para ver en qué se fue el dinero';
 
-  lineaProduccion(us,norm,tol);
-  fichaUnidad(us,norm,normA,tol,B);
+  lineaProduccion(us,TI?normD:norm,tol);
+  fichaUnidad(us,norm,normA,tol,B,normD);
 }
 function kpiTxt(ico,et,n,sub,tono){
   return '<div class="kpi"><div class="k-et">'+ico+esc(et)+'</div><div class="cifra'+(tono&&n?' '+tono:'')+'">'+n+'</div><div class="k-delta">'+esc(sub)+'</div></div>';
@@ -1661,7 +1698,8 @@ function colorUnidad(est,sel){
 }
 function lineaProduccion(us,norm,tol){
   var el=$('pLinea'),W=ancho(el),H=300,top=22,bot=34,left=56,right=8,ih=H-top-bot,iw=W-left-right,n=us.length;
-  var hi=Math.max.apply(null,us.map(function(u){return u.t;}).concat([norm*(1+tol)]));
+  var TI=P_ENF==='tiempo',FM=function(v){return TI?Math.round(v)+' d':fc(v);};
+  var hi=Math.max.apply(null,us.map(function(u){return u.v;}).concat([norm*(1+tol)]));
   var E=escala(0,hi,4),y=function(v){return top+(E.mx-v)/(E.mx-E.mn)*ih;};
   var band=iw/n,bw=Math.max(4,Math.min(30,band*0.72));
   var s='<svg class="graf" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">';
@@ -1673,29 +1711,34 @@ function lineaProduccion(us,norm,tol){
   s+='<rect x="'+left+'" y="'+yA+'" width="'+iw+'" height="'+(yB-yA)+'" style="fill:var(--acento-suave);stroke:var(--acento-borde)"/>';
   var paso=n<=24?1:Math.ceil(n/24);
   us.forEach(function(u,j){
-    var x=left+band*j+(band-bw)/2,yv=y(u.t),hh=y(0)-yv,sel=u.id===P_SEL;
+    var x=left+band*j+(band-bw)/2,yv=y(u.v),hh=y(0)-yv,sel=u.id===P_SEL;
     if(u.proc){hh=Math.max(4,hh);yv=y(0)-hh;s+='<path d="'+barPath(x+1,yv,bw-2,hh-1,6,0,false)+'" style="fill:url(#pRayaProc);stroke:'+(sel?'var(--tinta)':'var(--aviso)')+';stroke-width:'+(sel?2:1.5)+';stroke-dasharray:4 2"/>';}
-    else s+='<path d="'+barPath(x,yv,bw,hh,6,0,false)+'" style="fill:'+colorUnidad(u.est,sel)+(sel?';stroke:var(--tinta);stroke-width:2':'')+'"/>';
-    if(sel||u.est==='alto'||u.proc)s+=t(x+bw/2,yv-6,fc(u.t),'lbl','middle',sel?' style="font-weight:700;fill:var(--tinta)"':'');
+    else s+='<path d="'+barPath(x,yv,bw,hh,6,0,false)+'" style="fill:'+colorUnidad(u.e,sel)+(sel?';stroke:var(--tinta);stroke-width:2':'')+'"/>';
+    if(sel||u.e==='alto'||u.proc)s+=t(x+bw/2,yv-6,FM(u.v),'lbl','middle',sel?' style="font-weight:700;fill:var(--tinta)"':'');
     if(j%paso===0||sel)s+=t(left+band*j+band/2,H-bot+16,esc(etiquetaUnidad(u.id)),'eje','middle',sel?' style="font-weight:700;fill:var(--tinta)"':'');
   });
   s+='<line x1="'+left+'" x2="'+(W-right)+'" y1="'+y(norm)+'" y2="'+y(norm)+'" style="stroke:var(--acento);stroke-dasharray:5 4;stroke-width:1.5"/>';
-  s+=t(W-right-4,y(norm)-6,'lo normal '+fc(norm),'lbl','end',' style="fill:var(--acento-texto);font-weight:600"');
+  s+=t(W-right-4,y(norm)-6,'lo normal '+(TI?txtDias(norm):fc(norm)),'lbl','end',' style="fill:var(--acento-texto);font-weight:600"');
   s+='<line x1="'+left+'" x2="'+(W-right)+'" y1="'+(top+ih)+'" y2="'+(top+ih)+'" style="stroke:var(--linea-2)"/>';
   if(us[0])s+=t(left,H-4,esc(fechaCorta(us[0].desde)),'eje','start');
   if(n>1)s+=t(W-right,H-4,esc(fechaCorta(us[n-1].desde))+' →','eje','end');
   s+='</svg>';
   montar(el,s,{W:W,left:left,band:band,n:n,
-    tip:function(j){var u=us[j];return{t:u.id+(u.cliente?' · '+u.cliente:''),rows:[{c:colorUnidad(u.est,true),n:'Costo acumulado',v:mon$(u.t)},{n:'Lo normal',v:mon$(norm)},{n:'Fabricación',v:fechaCorta(u.desde)+' – '+fechaCorta(u.hasta)}],
-      pie:u.proc?'<b>En proceso</b>: aún recibe material':'<b class="'+(u.est==='alto'?'mal':u.est==='bajo'?'bien':'')+'">'+(u.dev>=0?'+':'−')+Math.abs(Math.round(u.dev*100))+'%</b> vs lo normal'};},
-    onClick:function(j){if(P_SEL!==us[j].id)P_AREA=null;P_SEL=us[j].id;renderProyectos();var f=$('pFicha');if(f)f.scrollIntoView({behavior:'smooth',block:'start'});}});
+    tip:function(j){var u=us[j];return{t:u.id+(u.cliente?' · '+u.cliente:''),rows:[{c:colorUnidad(u.e,true),n:'Costo acumulado',v:mon$(u.t)},{n:'Días',v:txtDias(u.dias)+(u.proc?' y contando':'')},{n:'Lo normal',v:TI?txtDias(norm):mon$(norm)},{n:'Fabricación',v:fechaCorta(u.desde)+' – '+fechaCorta(u.hasta)}],
+      pie:u.proc?'<b>En proceso</b>: aún recibe material':'<b class="'+(u.e==='alto'?'mal':u.e==='bajo'?'bien':'')+'">'+(u.dv>=0?'+':'−')+Math.abs(Math.round(u.dv*100))+'%</b> '+(TI?'de tiempo ':'')+'vs lo normal'};},
+    onClick:function(j){if(P_SEL===us[j].id)return;P_AREA=null;P_SEL=us[j].id;renderQuieto();}});
 }
 function fechaCorta(d){if(!d)return '';var p=d.split('-');return +p[2]+' '+MES[+p[1]-1]+' '+p[0].slice(2);}
-function fichaUnidad(us,norm,normA,tol,B){
+function fichaUnidad(us,norm,normA,tol,B,normD){
   var u=us.filter(function(x){return x.id===P_SEL;})[0];if(!u)return;
-  $('pSel').innerHTML=us.slice().reverse().map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===P_SEL?' selected':'')+'>'+esc(x.id)+(x.proc?' · en proceso':x.est==='alto'?' · más cara':x.est==='bajo'?' · más barata':'')+'</option>';}).join('');
+  $('pSel').innerHTML=us.slice().reverse().map(function(x){return '<option value="'+esc(x.id)+'"'+(x.id===P_SEL?' selected':'')+'>'+esc(x.id)+(x.proc?' · en proceso':P_ENF==='tiempo'?(x.estD==='alto'?' · más lenta':x.estD==='bajo'?' · más rápida':''):(x.est==='alto'?' · más cara':x.est==='bajo'?' · más barata':''))+'</option>';}).join('');
   $('pDetTit').textContent=u.id;
-  $('pDetSub').textContent=(u.cliente?u.cliente+' · ':'')+'fabricada del '+fechaCorta(u.desde)+' al '+fechaCorta(u.hasta);
+  $('pDetSub').textContent=(u.cliente?u.cliente+' · ':'')+(u.proc?'en fabricación desde el '+fechaCorta(u.desde)+' · último material el '+fechaCorta(u.hasta)+' · '+txtDias(u.dias)+' y contando':'fabricada del '+fechaCorta(u.desde)+' al '+fechaCorta(u.hasta)+' · '+txtDias(u.dias));
+  var pctD=Math.round(u.devD*100),tonoD=u.estD==='alto'?'mal':u.estD==='bajo'?'bien':'';
+  var tiempoH='<div class="p-tiempo"><span class="k-et" style="width:100%"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Días de fabricación</span>'
+    +'<b class="dias">'+txtDias(u.dias)+'</b>'
+    +'<span>'+(u.proc?'y contando · ':'')+(normD?'<b class="'+(u.proc?'':tonoD)+'">'+(pctD>=0?'▲ ':'▼ ')+Math.abs(pctD)+'%</b> vs lo normal ('+txtDias(normD)+')':'')+'</span>'
+    +'<span style="width:100%;font-size:.82rem;color:var(--tinta-3)">Del '+fechaCorta(u.desde)+' al '+(u.proc?'último dato':fechaCorta(u.hasta))+'</span></div>';
   var pct=Math.round(u.dev*100),tono=u.est==='alto'?'mal':u.est==='bajo'?'bien':'';
   var estTxt={alto:'Más cara de lo normal',bajo:'Más barata de lo normal',ok:'Dentro de lo normal',proc:'En proceso · aún recibe material'}[u.est];
   /* barra contra lo normal */
@@ -1710,7 +1753,7 @@ function fichaUnidad(us,norm,normA,tol,B){
   var mas=dif.filter(function(z){return z.d>0;}).sort(function(p,q){return q.d-p.d;}).slice(0,3);
   $('pResumen').innerHTML='<div class="k-et">'+ICO.cos+'Costo de material acumulado</div><div class="cifra">'+cifra(u.t)+'</div>'
     +'<div class="k-delta"><b class="'+tono+'">'+(u.est==='proc'?'':(pct>=0?'▲ ':'▼ ')+Math.abs(pct)+'%')+'</b> '+(u.est==='proc'?'Comparación preliminar: '+(pct>=0?'+':'−')+Math.abs(pct)+'% vs lo normal':'vs lo normal del '+P_FAM+' ('+mon$(norm)+')')+'</div>'
-    +'<span class="p-estado '+u.est+'">'+estTxt+'</span>'+bar
+    +'<span class="p-estado '+u.est+'">'+estTxt+'</span>'+bar+tiempoH
     +'<dl><dt>Diferencia</dt><dd class="'+tono+'">'+mon$(u.t-norm)+'</dd><dt>Movimientos</dt><dd>'+u.mov.toLocaleString('es-MX')+'</dd><dt>Áreas</dt><dd>'+Object.keys(u.a).length+'</dd>'
     +'<dt>Se fue en</dt><dd>'+(mas.length?mas.map(function(z){return esc(z.a.toLowerCase())+' +'+fc(z.d);}).join(', '):'ninguna área por encima de lo normal')+'</dd></dl>';
   /* barras divergentes por área */
@@ -1756,7 +1799,7 @@ function fichaUnidad(us,norm,normA,tol,B){
   });
   if(P_AREA){var g0=grupos[0]||{t:0},na0=normA[P_AREA]||0;d+='</tbody><tfoot><tr><td>Total '+esc(P_AREA.toLowerCase())+' · '+esc(u.id)+'</td><td></td><td></td><td>'+mon(g0.t)+'</td><td>'+(na0>=1?(g0.t-na0>=0?'+':'')+mon(g0.t-na0):'—')+'</td><td></td></tr></tfoot></table>';}
   else d+='</tbody><tfoot><tr><td>Total '+esc(u.id)+'</td><td></td><td></td><td>'+mon(tp)+'</td><td>'+(tp-norm>=0?'+':'')+mon(tp-norm)+'</td><td></td></tr></tfoot></table>';
-  $('pDetalle').innerHTML=d;
+  $('pDetalle').innerHTML=d;$('pDetalle').style.removeProperty('--p-det-min');
   $('pDetalle').querySelectorAll('tr[data-area]').forEach(function(tr){tr.addEventListener('click',function(){filtrarArea(tr.dataset.area);});});
 }
 
