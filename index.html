@@ -686,7 +686,7 @@ body.plegada .plegar .fl{transform:rotate(180deg);transform-origin:14px 12px;}
                   <span><i style="background:var(--acento-claro)"></i>Dentro de lo normal</span>
                   <span><i style="background:color-mix(in srgb,var(--negativo-vivo) 55%,var(--tarjeta))"></i>Más cara de lo normal</span>
                   <span><i style="background:color-mix(in srgb,var(--positivo) 45%,var(--tarjeta))"></i>Más barata de lo normal</span>
-                  <span><i style="background:none;border:1.5px dashed var(--borde-campo)"></i>En proceso (aún recibe material)</span>
+                  <span><i style="background:repeating-linear-gradient(45deg,var(--aviso-suave) 0 3px,color-mix(in srgb,var(--aviso) 45%,var(--aviso-suave)) 3px 5px);border:1.5px dashed var(--aviso)"></i>En proceso (aún recibe material)</span>
                   <span><i style="background:var(--acento-suave);border:1px solid var(--acento-borde)"></i>Franja de lo normal</span>
                 </div></div>
             </section>
@@ -1665,6 +1665,7 @@ function lineaProduccion(us,norm,tol){
   var E=escala(0,hi,4),y=function(v){return top+(E.mx-v)/(E.mx-E.mn)*ih;};
   var band=iw/n,bw=Math.max(4,Math.min(30,band*0.72));
   var s='<svg class="graf" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">';
+  s+='<defs><pattern id="pRayaProc" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--aviso-suave)"/><rect width="2.5" height="6" style="fill:var(--aviso);opacity:.45"/></pattern></defs>';
   s+='<rect class="cursor" x="0" y="'+top+'" width="'+band+'" height="'+ih+'" visibility="hidden"/>';
   for(var v=E.mn;v<=E.mx+E.st/2;v+=E.st){var yy=y(v).toFixed(1);s+='<line class="grid" x1="'+left+'" x2="'+(W-right)+'" y1="'+yy+'" y2="'+yy+'"/>'+t(left-8,+yy+4,fc(v),'eje','end');}
   /* franja de lo normal */
@@ -1673,9 +1674,9 @@ function lineaProduccion(us,norm,tol){
   var paso=n<=24?1:Math.ceil(n/24);
   us.forEach(function(u,j){
     var x=left+band*j+(band-bw)/2,yv=y(u.t),hh=y(0)-yv,sel=u.id===P_SEL;
-    if(u.proc)s+='<path d="'+barPath(x+1,yv,bw-2,Math.max(1,hh-1),6,0,false)+'" style="fill:var(--tarjeta);stroke:'+(sel?'var(--tinta)':'var(--borde-campo)')+';stroke-width:'+(sel?2:1.5)+';stroke-dasharray:4 3"/>';
+    if(u.proc){hh=Math.max(4,hh);yv=y(0)-hh;s+='<path d="'+barPath(x+1,yv,bw-2,hh-1,6,0,false)+'" style="fill:url(#pRayaProc);stroke:'+(sel?'var(--tinta)':'var(--aviso)')+';stroke-width:'+(sel?2:1.5)+';stroke-dasharray:4 2"/>';}
     else s+='<path d="'+barPath(x,yv,bw,hh,6,0,false)+'" style="fill:'+colorUnidad(u.est,sel)+(sel?';stroke:var(--tinta);stroke-width:2':'')+'"/>';
-    if(sel||u.est==='alto')s+=t(x+bw/2,yv-6,fc(u.t),'lbl','middle',sel?' style="font-weight:700;fill:var(--tinta)"':'');
+    if(sel||u.est==='alto'||u.proc)s+=t(x+bw/2,yv-6,fc(u.t),'lbl','middle',sel?' style="font-weight:700;fill:var(--tinta)"':'');
     if(j%paso===0||sel)s+=t(left+band*j+band/2,H-bot+16,esc(etiquetaUnidad(u.id)),'eje','middle',sel?' style="font-weight:700;fill:var(--tinta)"':'');
   });
   s+='<line x1="'+left+'" x2="'+(W-right)+'" y1="'+y(norm)+'" y2="'+y(norm)+'" style="stroke:var(--acento);stroke-dasharray:5 4;stroke-width:1.5"/>';
